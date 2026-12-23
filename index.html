@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Siraj: Keeper of Light</title>
+<meta name="description" content="An original side-scrolling platform game starring Siraj, a curly-haired young lamplighter who carries a lantern through six painted worlds: oasis, glowing forest, crystal caves, sky gardens, aurora peaks and an ash castle with a boss. The player runs, double jumps, dashes and completes missions with keyboard, gamepad or touch. Retro-style platformer, jump and run.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff4dd;--dim:#d9c3cf;--gold:#ffcb5e;--teal:#35e0cd;--plum:#35173f;--deep:#1c0d26;--rose:#ff6f8c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.6 'Readex Pro','Segoe UI',Tahoma,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#wrap{height:100%;display:grid;place-items:center}
+#stage{position:relative;width:100vw;height:100vh;container-type:size;overflow:hidden}
+#view{width:100%;height:100%;display:block}
+h1,h2,h3{font-family:Lalezar,'Segoe UI',Tahoma,sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;font-size:clamp(13px,1.7cqw,24px);text-shadow:0 2px 6px #12061ccc}
+.playing #hud{opacity:1}
+#tl{position:absolute;top:3cqh;left:2.2cqw;display:grid;gap:.35em;justify-items:start}
+#hearts{display:flex;gap:.15em}#hearts svg{width:1.9em;filter:drop-shadow(0 2px 4px #0008)}#hearts path{fill:#2a1433;stroke:#fff4dd88;stroke-width:2.4}#hearts .on path{fill:var(--rose);stroke:#fff}
+.row{display:flex;gap:.7em;align-items:center;font-weight:600}
+#sp{display:flex;align-items:center;gap:.35em}#sp svg{width:1.4em}#sp path{fill:var(--gold)}
+#shards{display:flex;gap:.3em}#shards i{width:.75em;height:1.2em;clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%);background:#a08bb0aa}#shards .on{background:linear-gradient(120deg,#ffc2f2,#b04cff)}
+#ember{color:#ffb070}
+#tr{position:absolute;top:3cqh;right:2.2cqw;display:grid;justify-items:end;gap:.2em}
+#time{font-weight:600;font-variant-numeric:tabular-nums}
+#goals{list-style:none;margin:0;padding:0;text-align:right;font-size:.82em}#goals .done{color:#9dffb0}#goals .lost{color:#ffb3bf;text-decoration:line-through}#goals b{font-variant-numeric:tabular-nums}
+#tr button{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#1c0d2699}#tr button svg{width:18px;fill:currentColor}
+#hint,#toast{position:absolute;left:50%;transform:translate(-50%,10px);opacity:0;transition:.25s;background:#1c0d26e0;border-radius:14px;padding:.5em 1.1em;text-align:center;max-width:84%;width:max-content;text-shadow:none}
+#hint{bottom:7cqh}#toast{top:17cqh;color:var(--gold);font-weight:600}
+#hint.on,#toast.on{opacity:1;transform:translate(-50%,0)}
+#boss{position:absolute;bottom:4cqh;left:20%;right:20%;text-align:center;font-family:Lalezar,sans-serif;font-size:1.3em}
+#boss div{height:.55em;background:#12061ccc;border-radius:9px;overflow:hidden;border:2px solid #ffcf8a}#bossbar{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4a3a,#ffb03a);transition:width .3s}
+#card{position:absolute;inset:auto 0 34%;text-align:center;opacity:0}#card h2{font-size:8cqw;text-shadow:0 4px 24px #12061c}#card p{margin:0;font-size:1.2em}
+#card.on{animation:card 3s ease-out}@keyframes card{0%{opacity:0;transform:translateY(16px)}18%,72%{opacity:1;transform:none}100%{opacity:0}}
+
+.menu{position:fixed;inset:0;display:none;overflow:auto;padding:max(20px,3vh) max(20px,4vw)}
+.menu.on{display:grid}
+.btn{min-height:50px;padding:.45em 1.3em;border-radius:14px;background:#1c0d26d9;font-weight:600;text-align:start;transition:transform .12s,background .12s}
+.btn:hover,.btn:focus-visible{background:#5a2a63;transform:translateX(6px)}
+.btn.main{background:var(--gold);color:#3a1530;font-size:1.2em}.btn.main:hover,.btn.main:focus-visible{background:#ffe08f}
+#title{align-items:center;justify-items:end;background:linear-gradient(270deg,#1c0d26d9 0,#1c0d2699 30%,#1c0d2600 62%)}
+#title>div{display:grid;gap:10px;width:min(340px,100%)}
+#title h1{font-size:clamp(72px,13vw,150px);line-height:.95;color:#fff0c4;text-shadow:0 6px 0 #8a3a4c,0 14px 40px #12061c}
+#title p{margin:0 0 10px;font-size:18px;text-shadow:0 2px 8px #12061c}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#map{background:linear-gradient(#35173f,#1c0d26);align-content:center;gap:22px}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}.head h2{font-size:clamp(32px,5vw,52px)}.head p{margin:0;color:var(--dim)}
+#cards{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 8px 18px;margin:0 -8px}
+#cards{scrollbar-width:thin;scrollbar-color:#7a4a86 transparent}#cards button{padding:0;align-content:start;flex:0 0 min(300px,78vw);scroll-snap-align:center;display:grid;text-align:start;border-radius:20px;overflow:hidden;background:#4b2256;transition:transform .15s}
+#cards button:hover:enabled,#cards button:focus-visible{transform:translateY(-6px)}
+#cards canvas{width:100%;display:block}#cards button:disabled{cursor:not-allowed}#cards :disabled canvas{filter:grayscale(1) brightness(.4)}
+#cards strong{font:400 27px/1.2 Lalezar,sans-serif;padding:12px 16px 0}#cards span{padding:0 16px;color:var(--dim)}
+#cards em{font-style:normal;display:flex;align-items:center;gap:4px;padding:10px 16px 14px;min-height:50px}#cards em svg{width:24px;fill:#2a1433}#cards em .on{fill:var(--gold)}#cards small{margin-inline-start:auto;font-size:13px;color:var(--dim)}
+.panel{place-items:center;background:#1c0d26b8}
+.panel>div{width:min(560px,100%);background:var(--plum);border-radius:24px;padding:clamp(20px,4vw,36px);display:grid;gap:12px}
+.panel h2{font-size:clamp(32px,5vw,44px);color:#fff0c4}.panel p{margin:0;color:var(--dim)}.panel .btn{background:#4b2256;text-align:center}.panel .btn:hover,.panel .btn:focus-visible{background:#6e3479;transform:none}.panel .btn.main{background:var(--gold)}
+.mis{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mis li{display:flex;gap:10px;align-items:center}.mis svg{width:26px;flex:none;fill:#1c0d26}.mis .done svg{fill:var(--gold)}
+label{display:grid;gap:4px}input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.seg button{min-height:46px;border-radius:12px;background:#1c0d26}.seg [aria-pressed=true]{background:var(--teal);color:#0a2c33;font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 16px;font-size:15px}dt,dd{margin:0}dt{font-weight:600;color:var(--gold)}
+#touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:18px;pointer-events:none;direction:ltr}
+[data-dev=touch].playing #touch{display:flex}#touch>*{pointer-events:auto;touch-action:none}
+#stick{width:128px;height:128px;border-radius:50%;background:#fff4dd22;border:2px solid #fff4dd55;display:grid;place-items:center}#knob{width:56px;height:56px;border-radius:50%;background:#fff4ddaa}
+#tb{display:flex;gap:12px;align-items:end}#tb button{width:74px;height:74px;border-radius:50%;background:#1c0d26aa;border:2px solid #fff4dd66;font-weight:600;font-size:14px;touch-action:none}#tJ{width:88px!important;height:88px!important;background:#ffcb5ecc!important;color:#3a1530}
+@media(max-aspect-ratio:1/1){#wrap{place-items:start center;padding-top:0}#title{align-items:end;background:linear-gradient(0deg,#1c0d26 45%,#1c0d2600)}}
+@media(max-height:460px){#title h1{font-size:64px}#title p{margin:0}.btn{min-height:44px}#cards button{flex-basis:220px}#map{gap:8px}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--deep);font:400 34px Lalezar,sans-serif;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="view" width="1280" height="720" aria-label="Game view"></canvas>
+  <div id="hud">
+    <div id="tl"><div id="hearts"></div><div class="row"><span id="sp"><svg viewBox="-12 -12 24 24"><path d="M0-11 3-3 11 0 3 3 0 11-3 3-11 0-3-3Z"/></svg><span id="sparks">0</span></span><span id="shards"></span><span id="ember" hidden>Ember</span></div></div>
+    <div id="tr"><div class="row"><span id="time">0:00</span><button data-a="pause" tabindex="-1" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button></div><ul id="goals"></ul></div>
+    <div id="card"><h2 id="cardN"></h2><p id="cardB"></p></div>
+    <div id="toast" role="status"></div><div id="hint"></div>
+    <div id="boss" hidden>Shadow Lord<div><i id="bossbar"></i></div></div>
+  </div>
+</div></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div><div id="tb"><button id="tF" hidden>Fire</button><button id="tX">Dash</button><button id="tJ">Jump</button></div></div>
+
+<section class="menu" id="title"><div>
+  <h1>Siraj</h1><p>The lanterns of six worlds have gone dark. Carry the last flame and light them again.</p>
+  <button class="btn main" data-a="start" data-first id="contTxt">Start game</button>
+  <button class="btn" data-a="map">World map</button>
+  <div class="pair"><button class="btn" data-a="help">Controls</button><button class="btn" data-a="opts">Settings</button></div>
+  <button class="btn" data-a="full">Full screen</button>
+</div></section>
+
+<section class="menu" id="map"><div class="head"><div><h2>World map</h2><p id="mapN"></p></div><button class="btn" data-a="title">Main menu</button></div><div id="cards"></div></section>
+
+<section class="menu panel" id="pause"><div><h2 id="pname"></h2><ul class="mis" id="pmis"></ul>
+  <button class="btn main" data-a="resume" data-first>Resume</button><div class="pair"><button class="btn" data-a="again">Restart level</button><button class="btn" data-a="map">World map</button><button class="btn" data-a="help">Controls</button><button class="btn" data-a="opts">Settings</button></div></div></section>
+
+<section class="menu panel" id="win"><div><h2 id="winT"></h2><p id="winS"></p><ul class="mis" id="winM"></ul><p id="winR"></p>
+  <button class="btn main" data-a="next" data-first id="next">Next world</button><div class="pair"><button class="btn" data-a="again">Restart level</button><button class="btn" data-a="map">World map</button></div></div></section>
+
+<section class="menu panel" id="help"><div><h2>Controls</h2>
+  <dl><dt>Action</dt><dd><b>Keyboard</b></dd><dd><b>Controller</b></dd>
+  <dt>Move</dt><dd>Arrow keys, or A and D</dd><dd>Left stick or D-pad</dd>
+  <dt>Jump</dt><dd>Space, ↑ or Z</dd><dd>A or ✕</dd>
+  <dt>Dash</dt><dd>Shift or X</dd><dd>X, □ or RT</dd>
+  <dt>Fire light</dt><dd>F or C</dd><dd>B or ○</dd>
+  <dt>Ground slam</dt><dd>↓ in mid-air</dd><dd>Down in mid-air</dd>
+  <dt>Pause</dt><dd>Esc or P</dd><dd>Start</dd></dl>
+  <p>Press jump twice for a double jump. Slide on a wall and jump to climb it. M mutes the sound.</p><button class="btn main" data-a="back" data-first>Back</button></div></section>
+
+<section class="menu panel" id="opts"><div><h2>Settings</h2>
+  <label for="oMusic">Music<input type="range" id="oMusic" min="0" max="100"></label><label for="oSfx">Sound effects<input type="range" id="oSfx" min="0" max="100"></label>
+  <div>Graphics quality<div class="seg"><button data-q="auto">Auto</button><button data-q="low">Low</button><button data-q="high">High</button><button data-q="ultra">Ultra</button></div></div>
+  <button class="btn" id="oShake"></button><p id="padS"></p><button class="btn main" data-a="back" data-first>Back</button></div></section>
+<div id="load">Lighting the lanterns…</div>
+<script src="core.js"></script><script src="gfx.js"></script><script src="audio.js"></script><script src="game.js"></script>
+</body>
+</html>
